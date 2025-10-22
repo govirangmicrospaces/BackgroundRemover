@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://fonts.gstatic.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; script-src 'self'; worker-src 'self' blob:;">
+    <title>BG Remover - Smart Background Removal Tool</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <!-- Header with Theme Toggle and User Guide -->
+    <header class="header">
+        <div class="header__container">
+            <h1 class="header__title">
+                <span class="header__emoji" role="img" aria-label="Image">🖼️</span>
+                BG Remover
+            </h1>
+            <div class="header__actions">
+                <button class="btn-icon" id="guideBtn" aria-label="Open user guide" title="How to use">
+                    <span role="img" aria-label="Help">❓</span>
+                </button>
+                <button class="btn-icon" id="themeBtn" aria-label="Toggle theme" title="Change theme">
+                    <span role="img" aria-label="Theme">🌙</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="main">
+        <div class="container">
+            <!-- Upload Section -->
+            <section class="upload-section" id="uploadSection">
+                <div class="upload-area" id="uploadArea" role="button" tabindex="0" aria-label="Upload image area">
+                    <input type="file" id="fileInput" accept="image/*" aria-label="Select image file" hidden>
+                    <div class="upload-content">
+                        <span class="upload-icon" role="img" aria-label="Upload">📤</span>
+                        <h2 class="upload-title">Drop your image here</h2>
+                        <p class="upload-text">or click to browse</p>
+                        <p class="upload-hint">Supports PNG, JPG, WebP</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Processing Section -->
+            <section class="process-section" id="processSection" hidden>
+                <!-- Canvas Container -->
+                <div class="canvas-container">
+                    <canvas id="canvas" aria-label="Image canvas"></canvas>
+                    <div class="loading-overlay" id="loadingOverlay" hidden>
+                        <div class="spinner" aria-label="Processing" role="status"></div>
+                        <p class="loading-text">Processing image...</p>
+                        <p class="loading-hint">This may take a few seconds</p>
+                    </div>
+                </div>
+
+                <!-- Controls Panel -->
+                <div class="controls-panel">
+                    <div class="control-group">
+                        <label class="control-label" for="toleranceSlider">
+                            <span role="img" aria-label="Settings">⚙️</span>
+                            Tolerance
+                            <span class="control-value" id="toleranceValue">30</span>
+                        </label>
+                        <input type="range" id="toleranceSlider" class="slider" min="0" max="100" value="30" aria-label="Adjust tolerance" aria-valuemin="0" aria-valuemax="100" aria-valuenow="30">
+                        <p class="control-hint">Higher values remove more similar colors</p>
+                    </div>
+
+                    <div class="control-group">
+                        <label class="control-label" for="featherSlider">
+                            <span role="img" aria-label="Smooth">✨</span>
+                            Edge Smoothing
+                            <span class="control-value" id="featherValue">2</span>
+                        </label>
+                        <input type="range" id="featherSlider" class="slider" min="0" max="10" value="2" aria-label="Adjust edge smoothing" aria-valuemin="0" aria-valuemax="10" aria-valuenow="2">
+                        <p class="control-hint">Softens edges for a natural look</p>
+                    </div>
+
+                    <div class="toggle-group">
+                        <label class="toggle-label">
+                            <input type="checkbox" id="invertToggle" class="toggle-input" aria-label="Invert selection">
+                            <span class="toggle-switch"></span>
+                            <span class="toggle-text">
+                                <span role="img" aria-label="Invert">🔄</span>
+                                Invert Selection
+                            </span>
+                        </label>
+
+                        <label class="toggle-label">
+                            <input type="checkbox" id="blurToggle" class="toggle-input" aria-label="Blur background">
+                            <span class="toggle-switch"></span>
+                            <span class="toggle-text">
+                                <span role="img" aria-label="Blur">💨</span>
+                                Blur Background
+                            </span>
+                        </label>
+                    </div>
+
+                    <div class="action-buttons">
+                        <button class="btn btn-primary" id="downloadBtn" aria-label="Download processed image">
+                            <span role="img" aria-label="Download">⬇️</span>
+                            Download PNG
+                        </button>
+                        <button class="btn btn-secondary" id="resetBtn" aria-label="Reset and upload new image">
+                            <span role="img" aria-label="Reset">🔄</span>
+                            Reset
+                        </button>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <!-- User Guide Modal -->
+    <dialog id="guideModal" class="modal" aria-labelledby="guideTitle" aria-modal="true">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="guideTitle" class="modal-title">
+                    <span role="img" aria-label="Guide">📖</span>
+                    How to Use BG Remover
+                </h2>
+                <button class="modal-close" id="closeGuideBtn" aria-label="Close guide">
+                    <span role="img" aria-label="Close">✖️</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="guide-step">
+                    <span class="guide-number">1</span>
+                    <div class="guide-content">
+                        <h3 class="guide-title">Upload Your Image</h3>
+                        <p class="guide-text">Drag and drop an image or click the upload area. Supports PNG, JPG, and WebP formats.</p>
+                    </div>
+                </div>
+                <div class="guide-step">
+                    <span class="guide-number">2</span>
+                    <div class="guide-content">
+                        <h3 class="guide-title">Click Background Color</h3>
+                        <p class="guide-text">Click on the background area you want to remove. The tool will automatically detect similar colors.</p>
+                    </div>
+                </div>
+                <div class="guide-step">
+                    <span class="guide-number">3</span>
+                    <div class="guide-content">
+                        <h3 class="guide-title">Adjust Settings</h3>
+                        <p class="guide-text">Fine-tune the tolerance for color similarity and edge smoothing for professional results. Enable blur if you prefer a blurred background instead of transparency.</p>
+                    </div>
+                </div>
+                <div class="guide-step">
+                    <span class="guide-number">4</span>
+                    <div class="guide-content">
+                        <h3 class="guide-title">Download Result</h3>
+                        <p class="guide-text">Click "Download PNG" to save your processed image with a transparent or blurred background.</p>
+                    </div>
+                </div>
+                <div class="guide-tips">
+                    <h3 class="guide-tips-title">
+                        <span role="img" aria-label="Tips">💡</span>
+                        Pro Tips
+                    </h3>
+                    <ul class="guide-tips-list">
+                        <li>Use higher tolerance values for gradients or complex backgrounds</li>
+                        <li>Enable edge smoothing for more natural-looking results</li>
+                        <li>Try the invert option to remove the subject instead of the background</li>
+                        <li>Use blur mode to create a depth-of-field effect</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </dialog>
+
+    <script src="app.js"></script>
+</body>
+</html>
